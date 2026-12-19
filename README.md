@@ -2,6 +2,8 @@
 
 A Next.js + FastAPI prototype for cross-language news discovery.
 
+Current standalone Pages demo: `v0.1.0-demo`
+
 ## Run locally
 
 ### FastAPI

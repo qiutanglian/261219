@@ -57,6 +57,7 @@
     .dialog-meta { color:var(--muted); font-size:12px; }
     .dialog-content { font:18px/1.75 Georgia,serif; }
     .source { display:inline-block; margin-top:24px; background:var(--green); color:white; padding:12px 16px; text-decoration:none; }
+    .version-footer { border-top:1px solid var(--line); padding:14px 5vw; color:var(--muted); font-size:11px; letter-spacing:1px; text-align:right; }
     @media(max-width:900px) { .hero { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } .sidebar { border-right:0; border-bottom:1px solid var(--line); padding:0 0 20px; } .region-list { grid-template-columns:repeat(2,1fr); } }
     @media(max-width:620px) { .topbar nav { display:none; } .hero h1 { font-size:40px; } .stats { grid-template-columns:1fr; } .grid { grid-template-columns:1fr; } }
   </style>
@@ -111,6 +112,8 @@
       <div class="grid" id="grid"></div>
     </section>
   </main>
+
+  <footer class="version-footer">WORLDLINE · 版本 v0.1.0-demo</footer>
 
   <dialog id="reader">
     <div class="dialog-inner">
