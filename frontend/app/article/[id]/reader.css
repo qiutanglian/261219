@@ -1,0 +1,22 @@
+.reader article { max-width: 820px; margin: 0 auto; padding: 56px 24px 90px; }
+.reader-loading { min-height: 100vh; display: grid; place-items: center; }
+.back { display: inline-block; color: #777; font-size: 13px; margin-bottom: 58px; }
+.reader-kicker { color: var(--green); font-size: 12px; letter-spacing: 1px; }
+.reader-kicker span { background: var(--lime); padding: 7px 9px; margin-right: 12px; font-weight: bold; }
+.reader h1 { font: 52px/1.03 Georgia, serif; margin: 24px 0; }
+.reader-byline { display: flex; gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--line); color: #777; font-size: 13px; }
+.reader-byline b { color: var(--green); }
+.translation-note { background: #e7e2d6; font-size: 12px; padding: 10px 12px; }
+.reader-image { height: 430px; background-size: cover; background-position: center; margin: 25px 0 36px; }
+.reader-content { font: 19px/1.75 Georgia, serif; }
+.reader-content p:first-child::first-letter { float: left; font-size: 64px; line-height: 48px; padding: 8px 8px 0 0; color: var(--green); }
+.original { margin-top: 45px; border-top: 1px solid var(--line); padding-top: 18px; }
+.original summary { cursor: pointer; font-weight: bold; }
+.original h2 { font: 30px Georgia, serif; }
+.original p { line-height: 1.7; color: #555; }
+.source-link { display: inline-block; margin-top: 28px; background: var(--green); color: white; padding: 14px 18px; }
+
+@media (max-width: 620px) {
+  .reader h1 { font-size: 39px; }
+  .reader-image { height: 250px; }
+}
