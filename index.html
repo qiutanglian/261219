@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Worldline - 全球新聞資訊儀表板</title>
+  <style>
+    :root { --ink:#172019; --paper:#f4f1ea; --green:#1f4d38; --lime:#d8ef70; --line:#ccc9bf; --muted:#74766f; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"Noto Sans TC",Arial,sans-serif; }
+    button,input,select { font:inherit; }
+    .topbar { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 5vw; border-bottom:1px solid var(--line); background:#faf9f5; }
+    .brand { font-family:Georgia,serif; font-size:20px; letter-spacing:4px; font-weight:bold; }
+    .topbar nav { display:flex; gap:28px; }
+    .topbar nav a { color:var(--muted); text-decoration:none; font-size:14px; }
+    .topbar nav a.active { color:var(--ink); }
+    .hero { display:grid; grid-template-columns:1fr 1fr; gap:6vw; align-items:end; padding:56px 5vw 42px; background:#e7e2d6; }
+    .eyebrow { margin:0 0 12px; color:var(--green); font-size:11px; letter-spacing:3px; font-weight:bold; }
+    h1 { margin:0; font:52px/1 Georgia,serif; font-weight:normal; }
+    .subtitle { color:var(--muted); line-height:1.6; }
+    .search { height:60px; display:grid; grid-template-columns:44px 1fr auto; align-items:center; background:white; border:1px solid #aaa99f; }
+    .search span { text-align:center; font-size:24px; }
+    .search input { height:100%; border:0; outline:0; background:transparent; }
+    .search button { height:44px; margin-right:8px; border:0; background:var(--green); color:white; padding:0 22px; cursor:pointer; }
+    .layout { display:grid; grid-template-columns:240px 1fr; gap:28px; padding:32px 5vw 70px; }
+    .sidebar { border-right:1px solid var(--line); padding-right:24px; }
+    .sidebar h2 { margin:0 0 18px; font:24px Georgia,serif; }
+    .filter { margin-bottom:22px; }
+    .filter label { display:block; margin-bottom:8px; font-size:11px; letter-spacing:1.5px; font-weight:bold; }
+    .filter select { width:100%; height:38px; border:1px solid var(--line); background:#faf9f5; padding:0 8px; }
+    .region-list { display:grid; gap:7px; }
+    .region-list label { letter-spacing:0; font-size:13px; font-weight:normal; display:flex; gap:8px; align-items:center; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+    .stat { background:#faf9f5; border:1px solid var(--line); padding:18px; }
+    .stat strong { display:block; font:30px Georgia,serif; }
+    .stat span { color:var(--muted); font-size:12px; }
+    .feed-head { display:flex; justify-content:space-between; align-items:end; margin-bottom:16px; }
+    .feed-head h2 { margin:0; font:32px Georgia,serif; }
+    .feed-head p { color:var(--muted); font-size:12px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .card { background:#faf9f5; border:1px solid var(--line); cursor:pointer; transition:.2s; overflow:hidden; }
+    .card:hover { transform:translateY(-3px); }
+    .card-image { height:150px; background-size:cover; background-position:center; position:relative; }
+    .card-image span { position:absolute; left:12px; top:12px; background:var(--lime); padding:5px 8px; font-size:10px; font-weight:bold; }
+    .card-body { padding:18px; }
+    .meta { display:flex; justify-content:space-between; gap:8px; color:var(--muted); font-size:11px; }
+    .meta b { color:var(--green); }
+    .card h3 { margin:14px 0 8px; font:24px/1.1 Georgia,serif; }
+    .card p { margin:0; color:#666; line-height:1.5; font-size:13px; }
+    .card-foot { display:flex; justify-content:space-between; margin-top:15px; padding-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+    .empty { border:1px dashed #aaa99f; padding:50px; text-align:center; color:var(--muted); grid-column:1/-1; }
+    dialog { width:min(780px,92vw); border:0; padding:0; background:var(--paper); color:var(--ink); }
+    dialog::backdrop { background:rgba(20,24,20,.72); }
+    .dialog-inner { padding:38px; max-height:88vh; overflow:auto; }
+    .close { float:right; border:1px solid var(--line); background:transparent; width:34px; height:34px; cursor:pointer; }
+    .dialog-inner h2 { clear:both; font:38px/1.05 Georgia,serif; margin:25px 0 12px; }
+    .dialog-meta { color:var(--muted); font-size:12px; }
+    .dialog-content { font:18px/1.75 Georgia,serif; }
+    .source { display:inline-block; margin-top:24px; background:var(--green); color:white; padding:12px 16px; text-decoration:none; }
+    @media(max-width:900px) { .hero { grid-template-columns:1fr; } .layout { grid-template-columns:1fr; } .sidebar { border-right:0; border-bottom:1px solid var(--line); padding:0 0 20px; } .region-list { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:620px) { .topbar nav { display:none; } .hero h1 { font-size:40px; } .stats { grid-template-columns:1fr; } .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WORLDLINE</div>
+    <nav><a class="active" href="#">探索</a><a href="#">收藏</a></nav>
+    <div>繁體中文⌄</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">GLOBAL INTELLIGENCE</p>
+      <h1>看見世界正在發生的事。</h1>
+      <p class="subtitle">跨語言蒐集、地區篩選，並以繁體中文閱讀全球新聞。</p>
+    </div>
+    <form class="search" id="searchForm">
+      <span>⌕</span>
+      <input id="query" placeholder="搜尋主題、公司或事件..." aria-label="搜尋">
+      <button type="submit">搜尋</button>
+    </form>
+  </section>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <h2>篩選</h2>
+      <div class="filter">
+        <label>地區</label>
+        <div class="region-list" id="regions">
+          <label><input type="checkbox" value="亞洲" checked> 亞洲</label>
+          <label><input type="checkbox" value="歐洲"> 歐洲</label>
+          <label><input type="checkbox" value="北美"> 北美</label>
+          <label><input type="checkbox" value="南美"> 南美</label>
+          <label><input type="checkbox" value="非洲"> 非洲</label>
+          <label><input type="checkbox" value="大洋洲"> 大洋洲</label>
+        </div>
+      </div>
+      <div class="filter"><label for="language">原文語言</label><select id="language"><option value="">全部語言</option><option>English</option><option>日本語</option><option>Português</option><option>Korean</option></select></div>
+      <div class="filter"><label for="time">發布時間</label><select id="time"><option value="all">不限時間</option><option value="1">過去 24 小時</option><option value="7">過去 7 天</option><option value="30">過去 30 天</option></select></div>
+      <div class="filter"><label for="category">主題／類別</label><select id="category"><option value="">全部類別</option><option>科技</option><option>能源</option><option>商業</option><option>環境</option><option>氣候</option><option>科學</option></select></div>
+      <div class="filter"><label for="sort">排序</label><select id="sort"><option value="latest">最新發布</option><option value="source">來源名稱</option></select></div>
+    </aside>
+
+    <section>
+      <div class="stats">
+        <div class="stat"><strong id="resultCount">0</strong><span>符合條件的報導</span></div>
+        <div class="stat"><strong id="sourceCount">0</strong><span>來源媒體</span></div>
+        <div class="stat"><strong id="regionCount">0</strong><span>涵蓋地區</span></div>
+      </div>
+      <div class="feed-head"><div><p class="eyebrow">LATEST STORIES</p><h2>今日全球焦點</h2></div><p id="status">示範資料</p></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <dialog id="reader">
+    <div class="dialog-inner">
+      <button class="close" id="closeReader" aria-label="關閉">×</button>
+      <div id="readerBody"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const articles = [
+      {id:"1",title:"日本提出負責任人工智慧部署新框架",originalTitle:"Japan proposes new framework for responsible AI deployment",summary:"日本政府提出鼓勵人工智慧創新、並同步強化安全與透明度要求的新框架。",source:"Nikkei Asia",region:"亞洲",country:"日本",language:"English",category:"科技",date:"2026-12-18",image:"https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&q=80",url:"https://asia.nikkei.com/",content:"日本政府提出負責任人工智慧部署的新框架，目標是在鼓勵創新的同時，強化安全、問責與透明度要求。該方案預計為企業提供更清楚的高階人工智慧開發與部署指引，並要求業界與監管機關、研究人員及公民社會協商。\n\n官方表示，政策將優先採用務實且以風險為本的措施，而非廣泛限制。企業可能需要記錄重要決策、揭露系統限制並建立事件處理機制。正式定案前預計舉行公開諮詢。"},
+      {id:"2",title:"歐盟各國同意加速跨境電網升級",originalTitle:"EU states agree to accelerate cross-border power grid upgrades",summary:"歐洲各國部長支持擴充共同基礎設施、減少區域電網瓶頸的計畫。",source:"Euractiv",region:"歐洲",country:"歐盟",language:"English",category:"能源",date:"2026-12-18",image:"https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=80",url:"https://www.euractiv.com/",content:"歐盟各國部長支持加速擴充跨境電網基礎設施的計畫。此計畫旨在減少輸電阻塞、提升可靠性並支援更多再生能源容量。\n\n協議聚焦於簡化許可流程及成員國之間的協調投資。具策略重要性的專案可能獲得較快審查，同時仍保留地方社區參與機會。"},
+      {id:"3",title:"韓國半導體企業擴大下一代製造投資",originalTitle:"South Korean semiconductor firms expand next-generation manufacturing investment",summary:"主要半導體企業宣布增加先進製程產能投資及人才培育。",source:"Yonhap",region:"亞洲",country:"韓國",language:"Korean",category:"商業",date:"2026-12-17",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",url:"https://en.yna.co.kr/",content:"韓國主要半導體企業宣布將擴大下一代晶片製造投資，計畫涵蓋研究開發、人才培育及設備更新。隨著運算需求持續成長，供應鏈穩定性已成為企業策略的核心。\n\n政府官員表示，新投資可能支持區域經濟與長期技術競爭力。"},
+      {id:"4",title:"巴西擴大亞馬遜監測計畫",originalTitle:"Brasil amplia programa de monitoramento da Amazônia",summary:"巴西政府加入衛星影像、氣候資料與在地警報以追蹤環境變化。",source:"Agência Brasil",region:"南美",country:"巴西",language:"Português",category:"環境",date:"2026-12-17",image:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80",url:"https://agenciabrasil.ebc.com.br/",content:"巴西政府宣布擴大亞馬遜監測計畫，新系統結合衛星影像、氣候資料與在地警報，以更快識別環境變化。\n\n當局表示，資料可協助執法團隊更快回應。環保組織則要求資訊公開透明，並增加在地社區參與。"},
+      {id:"5",title:"肯亞推出區域城市潔淨運輸基金",originalTitle:"Kenya launches clean transport fund for regional cities",summary:"基金支援電動公車、充電基礎設施及通勤鐵路規劃。",source:"The EastAfrican",region:"非洲",country:"肯亞",language:"English",category:"氣候",date:"2026-12-17",image:"https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1200&q=80",url:"https://www.theeastafrican.co.ke/",content:"肯亞推出潔淨運輸基金，以支持電動公車、充電基礎設施及通勤鐵路規劃。計畫結合公共資金與民間投資。\n\n首批專案預期由內羅比開始，初步可行性研究完成後再擴展至其他區域城市。"},
+      {id:"6",title:"美國機構協力建立更強太空天氣警報系統",originalTitle:"U.S. agencies coordinate a stronger space-weather warning system",summary:"研究機構與政府部門合作，開發更快速的太陽活動警示。",source:"NOAA",region:"北美",country:"美國",language:"English",category:"科學",date:"2026-12-16",image:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&q=80",url:"https://www.noaa.gov/",content:"美國機構正協調建立更快速的太空天氣警報系統，以保護衛星、航空與電力基礎設施。\n\n科學家表示，改善預報可讓營運者有更多時間準備地磁擾動。計畫也包括向關鍵基礎設施業者發布針對性簡報。"},
+      {id:"7",title:"澳洲沿岸城市發表極端氣候韌性藍圖",originalTitle:"Australian coastal cities publish extreme climate resilience plan",summary:"沿岸城市提出更強建設標準及洪水預警升級。",source:"ABC News",region:"大洋洲",country:"澳洲",language:"English",category:"氣候",date:"2026-12-15",image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",url:"https://www.abc.net.au/news",content:"澳洲沿岸城市發布極端氣候韌性藍圖，包含建築標準升級、洪水預警改善及應急基礎設施設置。\n\n地方政府表示，計畫將優先處理脆弱社區並提高長期基礎設施韌性。"}
+    ];
+
+    const grid = document.getElementById("grid");
+    const reader = document.getElementById("reader");
+
+    function selectedRegions() {
+      return [...document.querySelectorAll("#regions input:checked")].map(x => x.value);
+    }
+
+    function render() {
+      const query = document.getElementById("query").value.trim().toLowerCase();
+      const regions = selectedRegions();
+      const language = document.getElementById("language").value;
+      const category = document.getElementById("category").value;
+      const time = document.getElementById("time").value;
+      let results = articles.filter(a =>
+        (!regions.length || regions.includes(a.region)) &&
+        (!language || a.language === language) &&
+        (!category || a.category === category)
+      );
+      results = results.filter(a => {
+        if (!query) return true;
+        return [a.title,a.originalTitle,a.summary,a.source,a.country,a.category].join(" ").toLowerCase().includes(query);
+      });
+      if (time !== "all") {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - Number(time));
+        results = results.filter(a => new Date(a.date) >= cutoff);
+      }
+      if (document.getElementById("sort").value === "source") results.sort((a,b)=>a.source.localeCompare(b.source));
+      else results.sort((a,b)=>b.date.localeCompare(a.date));
+      results = results.slice(0,50);
+
+      document.getElementById("resultCount").textContent = results.length;
+      document.getElementById("sourceCount").textContent = new Set(results.map(a=>a.source)).size;
+      document.getElementById("regionCount").textContent = new Set(results.map(a=>a.region)).size;
+      document.getElementById("status").textContent = `${regions.length ? regions.join("、") : "全球"} · 示範資料`;
+      grid.innerHTML = results.length ? results.map(a => `
+        <article class="card" data-id="${a.id}">
+          <div class="card-image" style="background-image:url('${a.image}')"><span>${a.category}</span></div>
+          <div class="card-body">
+            <div class="meta"><b>${a.source}</b><span>${a.country} · ${a.language}</span></div>
+            <h3>${a.title}</h3>
+            <p>${a.summary}</p>
+            <div class="card-foot"><span>${a.date}</span><span>閱讀報導 →</span></div>
+          </div>
+        </article>`).join("") : '<div class="empty">沒有符合條件的示範報導。請調整篩選條件。</div>';
+      document.querySelectorAll(".card").forEach(card => card.addEventListener("click",()=>openArticle(card.dataset.id)));
+    }
+
+    function openArticle(id) {
+      const a = articles.find(x=>x.id===id);
+      document.getElementById("readerBody").innerHTML = `
+        <p class="eyebrow">${a.category} · ${a.country} · ${a.region} · 原文：${a.language}</p>
+        <h2>${a.title}</h2>
+        <div class="dialog-meta">${a.source} · ${a.date}</div>
+        <div class="dialog-content">${a.content.split("\n\n").map(p=>`<p>${p}</p>`).join("")}</div>
+        <a class="source" href="${a.url}" target="_blank" rel="noreferrer">前往原始新聞網站 ↗</a>`;
+      reader.showModal();
+    }
+
+    document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();render();});
+    document.querySelectorAll("input,select").forEach(el=>el.addEventListener("change",render));
+    document.getElementById("closeReader").addEventListener("click",()=>reader.close());
+    render();
+  </script>
+</body>
+</html>
